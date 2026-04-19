@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔮 タロット絵見子 - 78枚トレーナー</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Noto+Serif+JP:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --deep: #0D0A1A;
+  --purple: #2D1B5E;
+  --violet: #6B35AA;
+  --gold: #C9A84C;
+  --gold-light: #F0D080;
+  --rose: #C85080;
+  --mint: #50B8A0;
+  --bg: #080612;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  background: var(--bg);
+  color: #E8D8F0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(107,53,170,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(200,80,128,0.08) 0%, transparent 50%);
+  pointer-events:none; z-index:0;
+}
+
+header {
+  position:relative; z-index:1;
+  text-align:center;
+  padding: 1.5rem 1rem 1rem;
+  border-bottom: 1px solid rgba(201,168,76,0.15);
+}
+.logo {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(1.3rem, 4vw, 2rem);
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(201,168,76,0.3);
+}
+.logo span { color: var(--rose); }
+header p { color: #806090; font-size:0.8rem; margin-top:0.3rem; }
+
+.stats-bar {
+  display:flex; justify-content:center; gap:1rem;
+  padding:0.7rem 1rem; flex-wrap:wrap;
+  position:relative; z-index:1;
+  border-bottom: 1px solid rgba(201,168,76,0.08);
+}
+.stat {
+  display:flex; align-items:center; gap:0.4rem;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius:20px; padding:0.3rem 0.8rem;
+  font-size:0.8rem; color:#C0A0D8;
+}
+.stat strong { color: var(--gold-light); }
+
+.tabs {
+  display:flex; justify-content:center; gap:0.5rem;
+  padding:0.8rem; flex-wrap:wrap;
+  position:relative; z-index:1;
+}
+.tab {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(107,53,170,0.4);
+  border-radius:25px; padding:0.45rem 1.1rem;
+  font-family:'M PLUS Rounded 1c',sans-serif;
+  font-weight:700; font-size:0.8rem;
+  color:#A090C0; cursor:pointer; transition:all 0.2s;
+}
+.tab.active {
+  background: rgba(201,168,76,0.15);
+  border-color: var(--gold); color: var(--gold-light);
+}
+
+main { max-width:680px; margin:0 auto; padding:0 1rem 4rem; position:relative; z-index:1; }
+
+/* ===== SUIT FILTER ===== */
+.suit-tabs {
+  display:flex; gap:0.4rem; flex-wrap:wrap;
+  justify-content:center; margin-bottom:1rem;
+}
+.suit-tab {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius:20px; padding:0.3rem 0.7rem;
+  font-size:0.73rem; color:#706080; cursor:pointer; transition:all 0.2s;
+}
+.suit-tab.active, .suit-tab:hover {
+  border-color: var(--gold); color: var(--gold-light);
+  background: rgba(201,168,76,0.08);
+}
+
+/* ===== FLASHCARD ===== */
+#mode-flash { display:block; }
+#mode-quiz, #mode-list { display:none; }
+
+.card-counter { text-align:center; color:#504060; font-size:0.78rem; margin-bottom:0.8rem; }
+
+.card-stage {
+  perspective:1200px;
+  width:200px; height:340px;
+  margin:0 auto 1.2rem; cursor:pointer;
+}
+.card-inner {
+  width:100%; height:100%;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform 0.7s cubic-bezier(0.4,0,0.2,1);
+}
+.card-inner.flipped { transform:rotateY(180deg); }
+.card-face {
+  position:absolute; inset:0;
+  backface-visibility:hidden;
+  border-radius:12px; overflow:hidden;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,168,76,0.3);
+}
+.card-front { background:#1A0F3A; }
+.card-front img {
+  width:100%; height:100%; object-fit:cover;
+}
+.card-back-face {
+  transform:rotateY(180deg);
+  background: linear-gradient(160deg, #0F1A2A, #080612);
+  border:1px solid rgba(80,184,160,0.4);
+  padding:1rem 0.9rem;
+  display:flex; flex-direction:column; gap:0.5rem;
+  overflow-y:auto;
+}
+.back-name {
+  font-family:'Noto Serif JP',serif;
+  font-size:0.95rem; color:var(--mint);
+  text-align:center;
+}
+.back-kws { display:flex; flex-wrap:wrap; gap:0.3rem; justify-content:center; }
+.kw {
+  background:rgba(80,184,160,0.1);
+  border:1px solid rgba(80,184,160,0.25);
+  border-radius:10px; padding:0.18rem 0.45rem;
+  font-size:0.66rem; color:#90D8C8;
+}
+.back-meaning {
+  font-family:'Noto Serif JP',serif;
+  font-size:0.76rem; line-height:1.9;
+  color:#A8C8D8;
+}
+.back-tags { display:flex; flex-wrap:wrap; gap:0.25rem; }
+.tag-p { background:rgba(80,200,120,0.08); border:1px solid rgba(80,200,120,0.25); border-radius:8px; padding:0.18rem 0.45rem; font-size:0.63rem; color:#80D8A0; }
+.tag-r { background:rgba(200,80,80,0.08); border:1px solid rgba(200,80,80,0.25); border-radius:8px; padding:0.18rem 0.45rem; font-size:0.63rem; color:#D89090; }
+
+.hint { text-align:center; color:rgba(201,168,76,0.35); font-size:0.76rem; margin-bottom:0.5rem; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:0.9} }
+
+.nav { display:flex; justify-content:center; gap:0.7rem; flex-wrap:wrap; }
+.btn {
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(107,53,170,0.4);
+  border-radius:25px; padding:0.55rem 1.4rem;
+  font-family:'M PLUS Rounded 1c',sans-serif;
+  font-weight:700; font-size:0.83rem;
+  color:#A090C0; cursor:pointer; transition:all 0.2s;
+}
+.btn:hover { border-color:var(--gold); color:var(--gold-light); transform:translateY(-2px); }
+.btn.gold {
+  background:rgba(201,168,76,0.12);
+  border-color:var(--gold); color:var(--gold-light);
+}
+
+/* ===== QUIZ ===== */
+.progress-bar { height:3px; background:rgba(255,255,255,0.05); border-radius:3px; margin-bottom:1rem; overflow:hidden; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--violet),var(--gold)); border-radius:3px; transition:width 0.4s; }
+
+.quiz-card {
+  background:linear-gradient(145deg,#1A0F3A,#0D0820);
+  border:1px solid rgba(201,168,76,0.25);
+  border-radius:14px; padding:1.3rem;
+  text-align:center; margin-bottom:1rem;
+}
+.quiz-img { width:110px; height:185px; margin:0 auto 0.8rem; border-radius:8px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,0.5); }
+.quiz-img img { width:100%; height:100%; object-fit:cover; }
+.quiz-name { font-family:'Noto Serif JP',serif; font-size:1.3rem; color:var(--gold-light); }
+.quiz-inst { color:#605070; font-size:0.78rem; margin-top:0.3rem; }
+
+.options { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:1rem; }
+.opt {
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(107,53,170,0.3);
+  border-radius:10px; padding:0.75rem 0.6rem;
+  font-family:'M PLUS Rounded 1c',sans-serif;
+  font-weight:700; font-size:0.8rem;
+  color:#A090C0; cursor:pointer; transition:all 0.2s; text-align:center;
+}
+.opt:hover { border-color:var(--gold); color:var(--gold-light); }
+.opt.correct { background:rgba(80,184,160,0.12); border-color:var(--mint); color:var(--mint); }
+.opt.wrong { background:rgba(200,80,80,0.08); border-color:#C06060; color:#D09090; }
+
+.feedback { text-align:center; padding:0.7rem; border-radius:10px; font-weight:700; font-size:0.85rem; margin-bottom:0.8rem; display:none; }
+.feedback.ok { background:rgba(80,184,160,0.08); border:1px solid var(--mint); color:var(--mint); }
+.feedback.ng { background:rgba(200,80,80,0.06); border:1px solid #C06060; color:#D09090; }
+
+#result {
+  display:none; text-align:center;
+  background:linear-gradient(145deg,#1A0F3A,#0D0820);
+  border:1px solid var(--gold); border-radius:18px;
+  padding:2.5rem 2rem;
+}
+.result-icon { font-size:3rem; margin-bottom:0.8rem; }
+.result-title { font-family:'Cinzel Decorative',serif; color:var(--gold); font-size:1.2rem; margin-bottom:0.4rem; }
+.result-score { font-size:2.5rem; font-weight:800; color:var(--gold-light); }
+.result-msg { color:#806090; font-size:0.83rem; margin:0.5rem 0 1.5rem; line-height:1.7; }
+
+/* ===== LIST ===== */
+.list-filter { display:flex; gap:0.4rem; flex-wrap:wrap; justify-content:center; margin-bottom:0.8rem; }
+.filter-btn { background:rgba(255,255,255,0.03); border:1px solid rgba(107,53,170,0.3); border-radius:20px; padding:0.28rem 0.7rem; font-size:0.72rem; color:#806090; cursor:pointer; transition:all 0.2s; }
+.filter-btn.active, .filter-btn:hover { border-color:var(--gold); color:var(--gold-light); background:rgba(201,168,76,0.07); }
+
+.list-search {
+  width:100%; background:rgba(255,255,255,0.03);
+  border:1px solid rgba(107,53,170,0.3); border-radius:25px;
+  padding:0.55rem 1.1rem; color:#E8D8F0; font-size:0.83rem;
+  outline:none; margin-bottom:1rem;
+}
+.list-search:focus { border-color:var(--gold); }
+
+.list-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:0.6rem; }
+.list-card {
+  background:linear-gradient(145deg,#1A0F3A,#0D0820);
+  border:1px solid rgba(107,53,170,0.25);
+  border-radius:10px; overflow:hidden;
+  cursor:pointer; transition:all 0.2s;
+}
+.list-card:hover { border-color:var(--gold); transform:translateY(-2px); box-shadow:0 4px 16px rgba(201,168,76,0.12); }
+.list-card img { width:100%; aspect-ratio:2/3; object-fit:cover; display:block; }
+.list-card-name { font-family:'Noto Serif JP',serif; font-size:0.7rem; color:var(--gold-light); padding:0.3rem 0.3rem 0.4rem; text-align:center; }
+
+/* Modal */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(8,6,18,0.88); backdrop-filter:blur(6px); z-index:500; align-items:center; justify-content:center; padding:1rem; }
+.modal-overlay.open { display:flex; }
+.modal {
+  background:linear-gradient(145deg,#1A0F3A,#0D0820);
+  border:1px solid var(--gold); border-radius:18px; padding:1.5rem;
+  max-width:380px; width:100%;
+  box-shadow:0 0 50px rgba(201,168,76,0.15);
+  max-height:90vh; overflow-y:auto;
+  animation:modalIn 0.3s ease;
+  display:flex; flex-direction:column; align-items:center; gap:0.7rem;
+}
+@keyframes modalIn { from{transform:scale(0.88);opacity:0} to{transform:scale(1);opacity:1} }
+.modal img { width:130px; height:220px; object-fit:cover; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.5); }
+.modal-name { font-family:'Noto Serif JP',serif; font-size:1.3rem; color:var(--gold-light); text-align:center; }
+.modal-en { color:#504060; font-size:0.73rem; }
+.modal-kws { display:flex; flex-wrap:wrap; gap:0.3rem; justify-content:center; }
+.modal-meaning { font-family:'Noto Serif JP',serif; font-size:0.8rem; line-height:2; color:#A8B8C8; text-align:center; }
+.modal-close { width:100%; background:rgba(201,168,76,0.1); border:1px solid var(--gold); border-radius:10px; padding:0.65rem; font-family:'M PLUS Rounded 1c',sans-serif; font-weight:800; color:var(--gold-light); cursor:pointer; transition:all 0.2s; }
+.modal-close:hover { background:rgba(201,168,76,0.18); }
+
+@media(max-width:480px) {
+  .options { grid-template-columns:1fr; }
+  .card-stage { width:180px; height:305px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🔮 タロット<span>絵見子</span></div>
+  <p>78枚全カード学習トレーナー</p>
+</header>
+
+<div class="stats-bar">
+  <div class="stat">⭐ <strong id="score">0</strong> pt</div>
+  <div class="stat">🔥 <strong id="streak">0</strong> 連続</div>
+  <div class="stat">📚 <strong id="learned">0</strong>/78 枚</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="setMode('flash')">🃏 フラッシュカード</button>
+  <button class="tab" onclick="setMode('quiz')">❓ クイズ</button>
+  <button class="tab" onclick="setMode('list')">📖 一覧</button>
+</div>
+
+<main>
+  <!-- FLASHCARD -->
+  <div id="mode-flash">
+    <div class="suit-tabs" id="suit-tabs"></div>
+    <div class="card-counter" id="flash-counter"></div>
+    <div class="card-stage" onclick="flipCard()">
+      <div class="card-inner" id="card-inner">
+        <div class="card-face card-front">
+          <img id="cf-img" src="" alt="">
+        </div>
+        <div class="card-face card-back-face">
+          <div class="back-name" id="cb-name"></div>
+          <div class="back-kws" id="cb-kw"></div>
+          <div class="back-meaning" id="cb-meaning"></div>
+          <div class="back-tags" id="cb-tags"></div>
+        </div>
+      </div>
+    </div>
+    <p class="hint">👆 タップしてめくる</p>
+    <div class="nav">
+      <button class="btn" onclick="prevCard()">← 前へ</button>
+      <button class="btn gold" onclick="nextCard()">次へ →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="mode-quiz">
+    <div class="progress-bar"><div class="progress-fill" id="qprog"></div></div>
+    <div id="quiz-content">
+      <div class="quiz-card">
+        <div class="quiz-img"><img id="q-img" src="" alt=""></div>
+        <div class="quiz-name" id="q-name"></div>
+        <div class="quiz-inst">このカードの正しいキーワードはどれ？</div>
+      </div>
+      <div class="options" id="opts"></div>
+      <div class="feedback" id="qfb"></div>
+      <div style="text-align:center">
+        <button class="btn gold" id="q-next" onclick="nextQuiz()" style="display:none">次の問題 →</button>
+      </div>
+    </div>
+    <div id="result">
+      <div class="result-icon" id="r-icon"></div>
+      <div class="result-title">クイズ終了！</div>
+      <div class="result-score" id="r-score"></div>
+      <div class="result-msg" id="r-msg"></div>
+      <button class="btn gold" onclick="startQuiz()">もう一度！</button>
+    </div>
+  </div>
+
+  <!-- LIST -->
+  <div id="mode-list">
+    <div class="list-filter" id="list-filter"></div>
+    <input class="list-search" placeholder="🔍 カード名・キーワードで検索" id="list-search" oninput="filterList()">
+    <div class="list-grid" id="list-grid"></div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <img id="m-img" src="" alt="">
+    <div class="modal-name" id="m-name"></div>
+    <div class="modal-en" id="m-en"></div>
+    <div class="modal-kws" id="m-kw"></div>
+    <div class="modal-meaning" id="m-meaning"></div>
+    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>
+  </div>
+</div>
+
+<script>
+// ===== IMAGE PATH FUNCTION =====
+function img(card) {
+  if (card.suit === 'major') {
+    const n = String(card.id).padStart(2,'0');
+    const names = ['TheFool','TheMagician','TheHighPriestess','TheEmpress','TheEmperor','TheHierophant','TheLovers','TheChariot','Strength','TheHermit','WheelOfFortune','Justice','TheHangedMan','Death','Temperance','TheDevil','TheTower','TheStar','TheMoon','TheSun','Judgement','TheWorld'];
+    return `images/${n}-${names[card.id]}.jpg`;
+  }
+  const suitMap = { wands:'Wands', cups:'Cups', swords:'Swords', pents:'Pentacles' };
+  const s = suitMap[card.suit];
+  return `images/${s}${card.suitNum}.jpg`;
+}
+
+// ===== DATA =====
+const CARDS = [
+  // MAJOR
+  {id:0,  suit:'major', name:'愚者',         en:'The Fool',           keys:['自由','冒険','純粋','新始動','無邪気'],      upright:['新始まり','自由'], reversed:['無謀','無責任'],   meaning:'新しい旅の始まり。純粋な心で未知の世界へ踏み出す勇気を示します。'},
+  {id:1,  suit:'major', name:'魔術師',       en:'The Magician',       keys:['意志力','創造','スキル','実現','集中'],       upright:['創造力','意志'],   reversed:['詐欺','操作'],     meaning:'持てる力と才能を最大限に活かす時。目標に向かって行動を起こす力があります。'},
+  {id:2,  suit:'major', name:'女教皇',       en:'The High Priestess', keys:['直感','神秘','内なる知恵','静寂','秘密'],     upright:['直感','神秘'],     reversed:['秘密主義','無関心'],meaning:'直感と内なる声に耳を傾ける時。隠れた真実や深い知恵が存在します。'},
+  {id:3,  suit:'major', name:'女帝',         en:'The Empress',        keys:['豊かさ','母性','創造','愛','自然'],           upright:['豊かさ','母性'],   reversed:['依存','過保護'],   meaning:'豊かさと創造性の象徴。愛情豊かで物事が実り多い時期です。'},
+  {id:4,  suit:'major', name:'皇帝',         en:'The Emperor',        keys:['権威','安定','父性','リーダー','秩序'],       upright:['権威','安定'],     reversed:['独裁','硬直'],     meaning:'秩序と安定の確立。強いリーダーシップで物事を構築する力を示します。'},
+  {id:5,  suit:'major', name:'法王',         en:'The Hierophant',     keys:['伝統','信仰','道徳','教え','制度'],           upright:['伝統','教え'],     reversed:['因習打破','反抗'], meaning:'伝統や規律に従うことの価値。精神的な導き手からの教えを示します。'},
+  {id:6,  suit:'major', name:'恋人',         en:'The Lovers',         keys:['愛','選択','調和','結合','価値観'],           upright:['愛','選択'],       reversed:['不一致','誘惑'],   meaning:'愛と選択の岐路。心の深いところでの繋がりや重大な選択を示します。'},
+  {id:7,  suit:'major', name:'戦車',         en:'The Chariot',        keys:['勝利','意志力','前進','制御','自信'],         upright:['勝利','前進'],     reversed:['制御不能','攻撃'], meaning:'強い意志力で障害を乗り越え勝利へ。目標に向かって突き進む力を示します。'},
+  {id:8,  suit:'major', name:'力',           en:'Strength',           keys:['勇気','内なる力','忍耐','優しさ','克服'],     upright:['勇気','内なる力'], reversed:['弱さ','自己不信'], meaning:'内なる強さと勇気。柔らかさの中に宿る真の力で困難を乗り越えます。'},
+  {id:9,  suit:'major', name:'隠者',         en:'The Hermit',         keys:['内省','孤独','知恵','探求','導き'],           upright:['内省','知恵'],     reversed:['孤立','引きこもり'],meaning:'内省と自己探求の時。静かな環境で智慧を深め真実を見つける旅です。'},
+  {id:10, suit:'major', name:'運命の輪',     en:'Wheel of Fortune',   keys:['転換','変化','運命','チャンス','循環'],       upright:['幸運','チャンス'], reversed:['不運','変化抵抗'], meaning:'人生の転換期。運命の輪が回り変化が訪れます。チャンスを掴む好機です。'},
+  {id:11, suit:'major', name:'正義',         en:'Justice',            keys:['公正','真実','因果','バランス','責任'],       upright:['公正','真実'],     reversed:['不公平','回避'],   meaning:'公正と真実の探求。バランスのとれた判断を下すことの重要性を示します。'},
+  {id:12, suit:'major', name:'吊られた男',   en:'The Hanged Man',     keys:['犠牲','視点転換','待機','手放し','悟り'],     upright:['視点転換','待機'], reversed:['停滞','犠牲の無駄'],meaning:'視点を変えることで新しい真実が見えてきます。一時的な停滞が気づきをもたらします。'},
+  {id:13, suit:'major', name:'死神',         en:'Death',              keys:['変容','終わりと始まり','解放','変革','転換'], upright:['変容','解放'],     reversed:['変化抵抗','腐敗'], meaning:'終わりは新しい始まり。古いものを手放し変容することで新たな可能性が開かれます。'},
+  {id:14, suit:'major', name:'節制',         en:'Temperance',         keys:['調和','バランス','節度','融合','忍耐'],       upright:['調和','忍耐'],     reversed:['過剰','不均衡'],   meaning:'バランスと調和の大切さ。焦らず穏やかに物事を進めることで最良の結果が生まれます。'},
+  {id:15, suit:'major', name:'悪魔',         en:'The Devil',          keys:['束縛','執着','物質主義','誘惑','影'],         upright:['束縛','誘惑'],     reversed:['解放','気づき'],   meaning:'執着や束縛からの気づき。物質や欲望に囚われていることへの警告です。'},
+  {id:16, suit:'major', name:'塔',           en:'The Tower',          keys:['崩壊','覚醒','突然の変化','解放','啓示'],     upright:['崩壊','覚醒'],     reversed:['回避','先延ばし'], meaning:'突然の大きな変化や崩壊。古い構造が壊れ真実が明らかになる覚醒の瞬間です。'},
+  {id:17, suit:'major', name:'星',           en:'The Star',           keys:['希望','癒し','信念','再生','導き'],           upright:['希望','癒し'],     reversed:['絶望','不信'],     meaning:'希望と癒しの光。困難を経た後の安らぎと回復。未来への純粋な希望が満ちています。'},
+  {id:18, suit:'major', name:'月',           en:'The Moon',           keys:['幻想','直感','恐れ','無意識','迷い'],         upright:['幻想','直感'],     reversed:['混乱の解消','明確化'],meaning:'幻想と現実の境界が曖昧な時。直感を信頼しながらも恐れに囚われないよう注意。'},
+  {id:19, suit:'major', name:'太陽',         en:'The Sun',            keys:['喜び','成功','活力','輝き','明確さ'],         upright:['喜び','成功'],     reversed:['過信','楽観すぎ'], meaning:'喜びと成功の最高峰。明るく輝かしい未来。全てが上手くいく最良の時です。'},
+  {id:20, suit:'major', name:'審判',         en:'Judgement',          keys:['再生','覚醒','評価','使命','解放'],           upright:['再生','使命'],     reversed:['自己批判','後悔'], meaning:'目覚めと再生の時。過去を清算し新たな使命に気づく瞬間です。'},
+  {id:21, suit:'major', name:'世界',         en:'The World',          keys:['完成','達成','統合','全体性','円環'],         upright:['完成','達成'],     reversed:['未完成','停滞'],   meaning:'完全な達成と充足感。一つのサイクルの完結。全てが統合された状態です。'},
+  // WANDS
+  {id:22, suit:'wands', suitNum:1,  name:'ワンドのエース',      en:'Ace of Wands',        keys:['情熱','新事業','創造','エネルギー','始動'],   upright:['情熱','新事業'],   reversed:['遅延','エネルギー不足'],meaning:'新しい情熱とエネルギーの始まり。創造的なプロジェクトを開始する好機です。'},
+  {id:23, suit:'wands', suitNum:2,  name:'ワンドの2',          en:'Two of Wands',         keys:['計画','野望','将来の展望','決断','進歩'],     upright:['計画','野望'],     reversed:['恐れ','計画の欠如'],meaning:'将来の計画と野望。遠くを見渡し、次の大きな一歩を踏み出す準備をする時。'},
+  {id:24, suit:'wands', suitNum:3,  name:'ワンドの3',          en:'Three of Wands',       keys:['拡大','探求','前進','機会','貿易'],           upright:['拡大','前進'],     reversed:['障害','失望'],     meaning:'視野を広げ新たな領域へ踏み出す時。遠くからの知らせや機会が訪れます。'},
+  {id:25, suit:'wands', suitNum:4,  name:'ワンドの4',          en:'Four of Wands',        keys:['祝い','調和','安定','帰宅','コミュニティ'],   upright:['祝い','調和'],     reversed:['家族の問題','不安定'],meaning:'祝福と調和の時。目標達成や喜ばしい出来事をコミュニティで祝います。'},
+  {id:26, suit:'wands', suitNum:5,  name:'ワンドの5',          en:'Five of Wands',        keys:['競争','葛藤','意見の相違','活力','挑戦'],     upright:['競争','活力'],     reversed:['回避','和解'],     meaning:'競争と葛藤の時。意見の衝突があっても、それがエネルギーと成長をもたらします。'},
+  {id:27, suit:'wands', suitNum:6,  name:'ワンドの6',          en:'Six of Wands',         keys:['勝利','認識','自信','成功','称賛'],           upright:['勝利','認識'],     reversed:['傲慢','不認識'],   meaning:'勝利と公的な認識の時。努力が報われ、周囲から称賛を受けます。'},
+  {id:28, suit:'wands', suitNum:7,  name:'ワンドの7',          en:'Seven of Wands',       keys:['防衛','根性','挑戦','立場','競争'],           upright:['防衛','根性'],     reversed:['諦め','圧倒'],     meaning:'自分の立場を守るために戦う時。困難な状況でも粘り強く立ち向かいます。'},
+  {id:29, suit:'wands', suitNum:8,  name:'ワンドの8',          en:'Eight of Wands',       keys:['スピード','動き','行動','旅','通信'],         upright:['スピード','行動'],  reversed:['遅延','欲求不満'], meaning:'物事が急速に動き出す時。行動、旅、コミュニケーションが活発になります。'},
+  {id:30, suit:'wands', suitNum:9,  name:'ワンドの9',          en:'Nine of Wands',        keys:['回復力','粘り強さ','疲労','境界','警戒'],     upright:['回復力','粘り強さ'],reversed:['疲弊','降伏'],     meaning:'長い戦いの後の疲労。しかし最後まで粘り強く立ち向かう回復力を示します。'},
+  {id:31, suit:'wands', suitNum:10, name:'ワンドの10',         en:'Ten of Wands',         keys:['重荷','責任','ストレス','達成','過負荷'],     upright:['重荷','責任'],     reversed:['委任','解放'],     meaning:'重い責任を担っている時。多くの義務があるが、それは最終的な成功への道です。'},
+  {id:32, suit:'wands', suitNum:11, name:'ワンドのペイジ',     en:'Page of Wands',        keys:['熱意','探求心','新アイデア','メッセージ','冒険'],upright:['熱意','メッセージ'],reversed:['後退','衝動的'],  meaning:'新しいアイデアや冒険への熱意。若々しいエネルギーと好奇心の象徴です。'},
+  {id:33, suit:'wands', suitNum:12, name:'ワンドのナイト',     en:'Knight of Wands',      keys:['エネルギー','情熱','行動','冒険','衝動'],     upright:['エネルギー','情熱'],reversed:['衝動','散漫'],     meaning:'情熱的なエネルギーで行動する時。新しい冒険への衝動と前向きな勢いを示します。'},
+  {id:34, suit:'wands', suitNum:13, name:'ワンドのクイーン',   en:'Queen of Wands',       keys:['自信','独立','情熱','魅力','活力'],           upright:['自信','独立'],     reversed:['要求が強い','不安定'],meaning:'自信と情熱に満ちた女性性。独立心があり魅力的で、周囲を鼓舞する力があります。'},
+  {id:35, suit:'wands', suitNum:14, name:'ワンドのキング',     en:'King of Wands',        keys:['ビジョン','リーダー','カリスマ','情熱','野望'], upright:['ビジョン','カリスマ'],reversed:['傲慢','衝動的'],  meaning:'ビジョンを持つカリスマ的なリーダー。情熱と野望で人々を率いる力を示します。'},
+  // CUPS
+  {id:36, suit:'cups',  suitNum:1,  name:'カップのエース',     en:'Ace of Cups',          keys:['愛','感情','直感','豊かさ','新しい関係'],     upright:['愛','感情'],       reversed:['感情ブロック','抑圧'],meaning:'新しい愛と感情の始まり。心の豊かさと深い感情的なつながりの訪れを示します。'},
+  {id:37, suit:'cups',  suitNum:2,  name:'カップの2',          en:'Two of Cups',          keys:['パートナーシップ','愛','調和','結合','尊重'], upright:['パートナーシップ','調和'],reversed:['不一致','別離'], meaning:'二人の深い繋がりとパートナーシップ。相互の尊重と愛情に基づく関係を示します。'},
+  {id:38, suit:'cups',  suitNum:3,  name:'カップの3',          en:'Three of Cups',        keys:['祝い','友情','喜び','コミュニティ','創造性'], upright:['祝い','友情'],     reversed:['過剰','孤立'],     meaning:'友人たちとの祝いと喜び。コミュニティとのつながりを大切にする時です。'},
+  {id:39, suit:'cups',  suitNum:4,  name:'カップの4',          en:'Four of Cups',         keys:['内省','不満','退屈','再評価','瞑想'],         upright:['内省','再評価'],   reversed:['新しい機会','動機'],meaning:'内省と再評価の時。現状に不満を感じながらも、新しい機会に気づいていない状態。'},
+  {id:40, suit:'cups',  suitNum:5,  name:'カップの5',          en:'Five of Cups',         keys:['悲しみ','後悔','失望','喪失','悲嘆'],         upright:['悲しみ','後悔'],   reversed:['受容','前進'],     meaning:'喪失と後悔の時。しかしまだ残っているものに目を向ける必要があります。'},
+  {id:41, suit:'cups',  suitNum:6,  name:'カップの6',          en:'Six of Cups',          keys:['ノスタルジア','過去','子供時代','純粋','善意'], upright:['ノスタルジア','純粋'],reversed:['過去に囚われ','未来への恐れ'],meaning:'懐かしい思い出と過去のつながり。純粋な喜びと子供時代の無邪気さを思い出す時。'},
+  {id:42, suit:'cups',  suitNum:7,  name:'カップの7',          en:'Seven of Cups',        keys:['幻想','選択肢','夢','幻惑','妄想'],           upright:['幻想','選択肢'],   reversed:['現実直視','決断'], meaning:'多くの選択肢と幻想の時。夢と現実の区別が曖昧になりやすい時期です。'},
+  {id:43, suit:'cups',  suitNum:8,  name:'カップの8',          en:'Eight of Cups',        keys:['別れ','捜索','退却','失望','移行'],           upright:['別れ','捜索'],     reversed:['現状維持','恐れ'], meaning:'現状を手放し新たな何かを求める旅立ち。深い充足感を求めて前進する時。'},
+  {id:44, suit:'cups',  suitNum:9,  name:'カップの9',          en:'Nine of Cups',         keys:['満足','喜び','願望成就','幸福','感謝'],       upright:['満足','願望成就'],  reversed:['不満','物質主義'], meaning:'願いが叶い、豊かさと喜びに満ちた時。感情的な満足と幸福を享受する時期。'},
+  {id:45, suit:'cups',  suitNum:10, name:'カップの10',         en:'Ten of Cups',          keys:['幸福','調和','家族','共同体','喜び'],         upright:['幸福','家族'],     reversed:['不和','機能不全'], meaning:'完全な感情的幸福と家族の調和。愛と喜びに満ちた理想的な生活を示します。'},
+  {id:46, suit:'cups',  suitNum:11, name:'カップのペイジ',     en:'Page of Cups',         keys:['創造性','感受性','直感','夢想家','新しい感情'],upright:['創造性','直感'],   reversed:['感情的な未熟さ','幻想'],meaning:'感受性豊かで直感的な若いエネルギー。創造的で夢想的なメッセージが届きます。'},
+  {id:47, suit:'cups',  suitNum:12, name:'カップのナイト',     en:'Knight of Cups',       keys:['ロマンス','魅力','想像力','理想主義','感情'], upright:['ロマンス','想像力'], reversed:['気まぐれ','嫉妬'],  meaning:'ロマンスと感情的な理想主義。美しい提案や感情的な招待がやってきます。'},
+  {id:48, suit:'cups',  suitNum:13, name:'カップのクイーン',   en:'Queen of Cups',        keys:['共感','直感','ケア','感情的成熟','サポート'], upright:['共感','ケア'],     reversed:['感情不安定','自己憐憫'],meaning:'深い共感と直感を持つ慈愛の女性性。他者の感情を理解しサポートする力。'},
+  {id:49, suit:'cups',  suitNum:14, name:'カップのキング',     en:'King of Cups',         keys:['感情バランス','思いやり','外交','創造性','権威'],upright:['感情バランス','思いやり'],reversed:['感情操作','不安定'],meaning:'感情的に成熟し安定したリーダー。思いやりと外交術で周囲をまとめる力。'},
+  // SWORDS
+  {id:50, suit:'swords',suitNum:1,  name:'ソードのエース',     en:'Ace of Swords',        keys:['明確さ','真実','行動','突破口','知性'],       upright:['明確さ','突破口'],  reversed:['混乱','偽り'],     meaning:'明確な思考と真実の力。物事を明確に見通し、障害を切り開く力の始まりです。'},
+  {id:51, suit:'swords',suitNum:2,  name:'ソードの2',          en:'Two of Swords',        keys:['膠着状態','決断困難','バランス','回避','選択'], upright:['膠着状態','バランス'],reversed:['混乱','情報過多'], meaning:'決断を迫られながらも行き詰まっている状態。真実から目を背けている時期。'},
+  {id:52, suit:'swords',suitNum:3,  name:'ソードの3',          en:'Three of Swords',      keys:['悲しみ','心の痛み','裏切り','悲嘆','喪失'],   upright:['悲しみ','裏切り'],  reversed:['回復','赦し'],     meaning:'心の痛みと悲しみ。裏切りや喪失による傷が癒えていく過程の始まりを示します。'},
+  {id:53, suit:'swords',suitNum:4,  name:'ソードの4',          en:'Four of Swords',       keys:['休息','回復','瞑想','待機','孤独'],           upright:['休息','回復'],     reversed:['不安','燃え尽き'], meaning:'休息と回復が必要な時。静かな環境で体と心を癒し、次の行動に備える時期。'},
+  {id:54, suit:'swords',suitNum:5,  name:'ソードの5',          en:'Five of Swords',       keys:['葛藤','敗北','屈辱','不和','空虚な勝利'],     upright:['葛藤','敗北'],     reversed:['和解','後悔'],     meaning:'勝利したが何かを失った状態。競争に勝っても虚しさが残る経験を示します。'},
+  {id:55, suit:'swords',suitNum:6,  name:'ソードの6',          en:'Six of Swords',        keys:['移行','前進','旅','回復','脱出'],             upright:['移行','前進'],     reversed:['停滞','前進できない'],meaning:'困難な状況からの脱出と移行。穏やかな水域へ向かう旅の始まりです。'},
+  {id:56, suit:'swords',suitNum:7,  name:'ソードの7',          en:'Seven of Swords',      keys:['欺き','策略','回避','計画','逃避'],           upright:['欺き','策略'],     reversed:['真実の告白','誠実'],meaning:'戦略と欺きの時。こっそりと行動しているか、誰かに裏切られている可能性があります。'},
+  {id:57, suit:'swords',suitNum:8,  name:'ソードの8',          en:'Eight of Swords',      keys:['拘束','制限','恐れ','無力感','被害者意識'],   upright:['拘束','制限'],     reversed:['解放','自由'],     meaning:'自らの思い込みによる拘束と制限。実は自分で束縛を解くことができる状態です。'},
+  {id:58, suit:'swords',suitNum:9,  name:'ソードの9',          en:'Nine of Swords',       keys:['不安','悪夢','心配','絶望','精神的苦痛'],     upright:['不安','悪夢'],     reversed:['解放','立ち直り'], meaning:'夜中に目が覚めるような深い不安と心配。過度な悩みが現実を歪めています。'},
+  {id:59, suit:'swords',suitNum:10, name:'ソードの10',         en:'Ten of Swords',        keys:['敗北','痛み','損失','終わり','裏切り'],       upright:['敗北','終わり'],   reversed:['回復','反撃'],     meaning:'どん底からの始まり。痛みのある終わりが新しいサイクルの始まりを告げます。'},
+  {id:60, suit:'swords',suitNum:11, name:'ソードのペイジ',     en:'Page of Swords',       keys:['好奇心','知識欲','素早い思考','通信','警戒'],  upright:['好奇心','素早い思考'],reversed:['噂好き','衝動的'], meaning:'鋭い知性と好奇心。新しい情報やアイデアを素早く吸収する若いエネルギー。'},
+  {id:61, suit:'swords',suitNum:12, name:'ソードのナイト',     en:'Knight of Swords',     keys:['行動力','勢い','野心','直接的','果敢'],       upright:['行動力','勢い'],   reversed:['無謀','攻撃的'],   meaning:'素早い行動と果敢な勢い。目標に向かって一直線に突き進む力を示します。'},
+  {id:62, suit:'swords',suitNum:13, name:'ソードのクイーン',   en:'Queen of Swords',      keys:['独立','明確な思考','知性','直接的','正直'],   upright:['独立','正直'],     reversed:['冷酷','批判的'],   meaning:'鋭い知性と直接的なコミュニケーション。独立心が強く真実を語る女性性。'},
+  {id:63, suit:'swords',suitNum:14, name:'ソードのキング',     en:'King of Swords',       keys:['知性','権威','真実','倫理','論理'],           upright:['知性','真実'],     reversed:['専制','残酷'],     meaning:'論理と知性に基づく権威あるリーダー。真実と正義を重んじる厳格な力。'},
+  // PENTACLES
+  {id:64, suit:'pents', suitNum:1,  name:'ペンタクルのエース', en:'Ace of Pentacles',     keys:['繁栄','機会','物質','安定','新しい始まり'],   upright:['繁栄','機会'],     reversed:['機会の損失','金銭問題'],meaning:'物質的な豊かさと新しいビジネスチャンスの始まり。安定した基盤を築く好機。'},
+  {id:65, suit:'pents', suitNum:2,  name:'ペンタクルの2',     en:'Two of Pentacles',     keys:['バランス','優先順位','時間管理','適応','柔軟性'],upright:['バランス','適応'],  reversed:['不均衡','非組織的'],meaning:'複数の事柄のバランスをとる時。柔軟性を持ちながら優先順位を整理する必要があります。'},
+  {id:66, suit:'pents', suitNum:3,  name:'ペンタクルの3',     en:'Three of Pentacles',   keys:['チームワーク','協力','スキル','計画','職人技'], upright:['チームワーク','スキル'],reversed:['不調和','目標の欠如'],meaning:'協力とチームワークの成果。スキルを磨き他者と協力することで目標を達成します。'},
+  {id:67, suit:'pents', suitNum:4,  name:'ペンタクルの4',     en:'Four of Pentacles',    keys:['安定','倹約','保守','コントロール','物質的安全'],upright:['安定','コントロール'],reversed:['惜しみなく','散財'],meaning:'物質的な安全と安定への執着。財産を守ることと変化を恐れることの間での葛藤。'},
+  {id:68, suit:'pents', suitNum:5,  name:'ペンタクルの5',     en:'Five of Pentacles',    keys:['困窮','孤立','不安','損失','精神的貧困'],     upright:['困窮','孤立'],     reversed:['回復','改善'],     meaning:'物質的または感情的な困窮の時。しかし助けは近くにあることに気づいていない状態。'},
+  {id:69, suit:'pents', suitNum:6,  name:'ペンタクルの6',     en:'Six of Pentacles',     keys:['寛大さ','援助','共有','返礼','富の分配'],     upright:['寛大さ','援助'],   reversed:['貸し借り','不均衡'],meaning:'富と時間を分かち合う時。寛大さと援助の循環。与えることと受け取ることのバランス。'},
+  {id:70, suit:'pents', suitNum:7,  name:'ペンタクルの7',     en:'Seven of Pentacles',   keys:['評価','忍耐','投資','長期計画','持続性'],     upright:['評価','長期計画'],  reversed:['焦り','不安定'],   meaning:'努力の成果を評価する時。長期的な投資と忍耐が報われるかを見極める段階。'},
+  {id:71, suit:'pents', suitNum:8,  name:'ペンタクルの8',     en:'Eight of Pentacles',   keys:['熟練','勤勉','技術','継続学習','こだわり'],   upright:['熟練','勤勉'],     reversed:['完璧主義','欠乏'], meaning:'スキルを磨き熟練度を高める時。勤勉に仕事に取り組み技術を向上させる段階。'},
+  {id:72, suit:'pents', suitNum:9,  name:'ペンタクルの9',     en:'Nine of Pentacles',    keys:['豊かさ','自立','贅沢','達成','優雅さ'],       upright:['豊かさ','自立'],   reversed:['財政的依存','過剰'],meaning:'自立した豊かさと優雅さ。自分の努力で勝ち取った物質的な豊かさを楽しむ時。'},
+  {id:73, suit:'pents', suitNum:10, name:'ペンタクルの10',    en:'Ten of Pentacles',     keys:['富','遺産','安定','家族','成功'],             upright:['富','家族'],       reversed:['財政的失敗','孤立'],meaning:'長期的な富と遺産の確立。家族の安定と世代を超えた豊かさを示します。'},
+  {id:74, suit:'pents', suitNum:11, name:'ペンタクルのペイジ',en:'Page of Pentacles',    keys:['野心','新しいスキル','実用性','目標','勤勉'],  upright:['野心','目標'],     reversed:['非実用的','怠惰'], meaning:'実用的な目標に向けて新しいスキルを学ぶ若いエネルギー。着実に努力する姿勢。'},
+  {id:75, suit:'pents', suitNum:12, name:'ペンタクルのナイト',en:'Knight of Pentacles',  keys:['勤勉','信頼性','忍耐','方法論','頑固'],       upright:['勤勉','信頼性'],   reversed:['停滞','完璧主義'], meaning:'着実で信頼できる行動力。じっくりと丁寧に物事を進める勤勉なエネルギー。'},
+  {id:76, suit:'pents', suitNum:13, name:'ペンタクルのクイーン',en:'Queen of Pentacles', keys:['実用性','豊かさ','養育','安全','バランス'],   upright:['実用性','豊かさ'],  reversed:['依存','不均衡'],   meaning:'実用的で豊かさをもたらす母性的なエネルギー。仕事と家庭を上手に両立する力。'},
+  {id:77, suit:'pents', suitNum:14, name:'ペンタクルのキング',en:'King of Pentacles',    keys:['豊かさ','リーダー','安全','実用性','影響力'],  upright:['豊かさ','リーダー'], reversed:['物質主義','倹約'],  meaning:'物質的な成功と安定を体現するリーダー。現実的な判断で豊かさをもたらす力。'}
+];
+
+const SUITS = { major:'大アルカナ', wands:'ワンド', cups:'カップ', swords:'ソード', pents:'ペンタクル' };
+
+// ===== STATE =====
+let filtered = [...CARDS];
+let curCard = 0, isFlipped = false;
+let score = 0, streak = 0, learnedSet = new Set();
+let quizOrder = [], quizIdx = 0, quizScore = 0, quizAnswered = false;
+let listFilter = 'all';
+
+// ===== INIT =====
+window.onload = function() {
+  buildSuitTabs();
+  buildListFilter();
+  renderFlash();
+  renderList();
+  startQuiz();
+};
+
+function buildSuitTabs() {
+  document.getElementById('suit-tabs').innerHTML =
+    `<button class="suit-tab active" onclick="filterSuit('all',this)">全て</button>` +
+    Object.entries(SUITS).map(([k,v])=>`<button class="suit-tab" onclick="filterSuit('${k}',this)">${v}</button>`).join('');
+}
+function buildListFilter() {
+  document.getElementById('list-filter').innerHTML =
+    `<button class="filter-btn active" onclick="setListFilter('all',this)">全て</button>` +
+    Object.entries(SUITS).map(([k,v])=>`<button class="filter-btn" onclick="setListFilter('${k}',this)">${v}</button>`).join('');
+}
+
+function filterSuit(suit, btn) {
+  document.querySelectorAll('.suit-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  filtered = suit==='all' ? [...CARDS] : CARDS.filter(c=>c.suit===suit);
+  curCard = 0; renderFlash();
+}
+
+// ===== FLASHCARD =====
+function renderFlash() {
+  const c = filtered[curCard];
+  isFlipped = false;
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('flash-counter').textContent = `${curCard+1} / ${filtered.length}`;
+  document.getElementById('cf-img').src = img(c);
+  document.getElementById('cf-img').alt = c.name;
+  document.getElementById('cb-name').textContent = `${c.name}　${c.en}`;
+  document.getElementById('cb-kw').innerHTML = c.keys.map(k=>`<span class="kw">${k}</span>`).join('');
+  document.getElementById('cb-meaning').textContent = c.meaning;
+  document.getElementById('cb-tags').innerHTML =
+    c.upright.map(t=>`<span class="tag-p">✓ ${t}</span>`).join('') +
+    c.reversed.map(t=>`<span class="tag-r">↺ ${t}</span>`).join('');
+}
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('card-inner').classList.toggle('flipped', isFlipped);
+  if (isFlipped) { learnedSet.add(filtered[curCard].id); updateStats(); }
+}
+function nextCard() { curCard=(curCard+1)%filtered.length; renderFlash(); }
+function prevCard() { curCard=(curCard-1+filtered.length)%filtered.length; renderFlash(); }
+
+// ===== QUIZ =====
+function startQuiz() {
+  quizOrder=[...CARDS].sort(()=>Math.random()-0.5);
+  quizIdx=0; quizScore=0; quizAnswered=false;
+  document.getElementById('result').style.display='none';
+  document.getElementById('quiz-content').style.display='block';
+  renderQuiz();
+}
+function renderQuiz() {
+  if (quizIdx>=quizOrder.length) { showResult(); return; }
+  const c=quizOrder[quizIdx]; quizAnswered=false;
+  document.getElementById('qprog').style.width=(quizIdx/quizOrder.length*100)+'%';
+  document.getElementById('q-img').src=img(c);
+  document.getElementById('q-name').textContent=c.name;
+  document.getElementById('qfb').style.display='none';
+  document.getElementById('q-next').style.display='none';
+  const wrong=CARDS.filter(x=>x.id!==c.id).sort(()=>Math.random()-0.5).slice(0,3);
+  const opts=[...wrong.map(w=>w.keys[0]),c.keys[0]].sort(()=>Math.random()-0.5);
+  document.getElementById('opts').innerHTML=opts.map(o=>
+    `<button class="opt" onclick="answer(this,'${o}','${c.keys[0]}')">${o}</button>`).join('');
+}
+function answer(btn,chosen,correct) {
+  if(quizAnswered)return; quizAnswered=true;
+  const ok=chosen===correct;
+  document.querySelectorAll('.opt').forEach(b=>{if(b.textContent.trim()===correct)b.classList.add('correct');});
+  if(ok){btn.classList.add('correct');quizScore++;streak++;score+=10+Math.min(streak*2,20);}
+  else{btn.classList.add('wrong');streak=0;}
+  const fb=document.getElementById('qfb');
+  fb.className='feedback '+(ok?'ok':'ng');
+  fb.textContent=ok?'🎉 正解！':`❌ 不正解… 正解は「${correct}」`;
+  fb.style.display='block';
+  document.getElementById('q-next').style.display='inline-block';
+  updateStats();
+}
+function nextQuiz(){quizIdx++;renderQuiz();}
+function showResult(){
+  document.getElementById('quiz-content').style.display='none';
+  document.getElementById('result').style.display='block';
+  const pct=Math.round(quizScore/quizOrder.length*100);
+  document.getElementById('r-icon').textContent=pct>=80?'🏆':pct>=60?'⭐':'🔮';
+  document.getElementById('r-score').textContent=`${quizScore} / ${quizOrder.length}`;
+  document.getElementById('r-msg').textContent=`正解率 ${pct}%。${pct>=80?'タロットマスターに近づいています！':pct>=60?'よく頑張りました！':'カード一覧で復習しましょう。'}`;
+}
+
+// ===== LIST =====
+function setListFilter(suit,btn){
+  listFilter=suit;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); filterList();
+}
+function filterList(){
+  const q=document.getElementById('list-search').value;
+  let cards=listFilter==='all'?CARDS:CARDS.filter(c=>c.suit===listFilter);
+  if(q)cards=cards.filter(c=>c.name.includes(q)||c.en.toLowerCase().includes(q.toLowerCase())||c.keys.some(k=>k.includes(q)));
+  document.getElementById('list-grid').innerHTML=cards.map(c=>`
+    <div class="list-card" onclick="openModal(${c.id})">
+      <img src="${img(c)}" alt="${c.name}" loading="lazy">
+      <div class="list-card-name">${c.name}</div>
+    </div>`).join('');
+}
+function renderList(){filterList();}
+
+// ===== MODAL =====
+function openModal(id){
+  const c=CARDS[id];
+  document.getElementById('m-img').src=img(c);
+  document.getElementById('m-name').textContent=c.name;
+  document.getElementById('m-en').textContent=c.en;
+  document.getElementById('m-kw').innerHTML=c.keys.map(k=>`<span class="kw">${k}</span>`).join('');
+  document.getElementById('m-meaning').textContent=c.meaning;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(e){if(e.target===document.getElementById('modal'))document.getElementById('modal').classList.remove('open');}
+
+// ===== MODE =====
+function setMode(m){
+  ['flash','quiz','list'].forEach(x=>document.getElementById('mode-'+x).style.display=m===x?'block':'none');
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',['flash','quiz','list'][i]===m));
+  if(m==='quiz')startQuiz();
+  if(m==='list')renderList();
+}
+
+// ===== STATS =====
+function updateStats(){
+  document.getElementById('score').textContent=score;
+  document.getElementById('streak').textContent=streak;
+  document.getElementById('learned').textContent=learnedSet.size;
+}
+</script>
+</body>
+</html>
