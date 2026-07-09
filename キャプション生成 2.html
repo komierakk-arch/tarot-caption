@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>えみこのキャプション生成</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c1a 0%, #1a1035 50%, #0d1829 100%);
+      font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+      color: #e0d4c0;
+      padding: 24px 16px;
+      display: flex; justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 520px; }
+    .header { text-align: center; margin-bottom: 28px; }
+    .header .emoji { font-size: 30px; margin-bottom: 6px; }
+    .header h1 { color: #e8d5a3; font-size: 20px; font-weight: normal; letter-spacing: 0.15em; }
+    .header p { color: #6a5f7a; font-size: 12px; margin-top: 6px; }
+    .card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(232,213,163,0.15);
+      border-radius: 16px; padding: 20px; margin-bottom: 12px;
+    }
+    .label { color: #c4b08a; font-size: 11px; letter-spacing: 0.12em; margin-bottom: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 7px 13px; border-radius: 20px; border: none;
+      background: rgba(255,255,255,0.04);
+      outline: 1px solid rgba(255,255,255,0.08);
+      color: #7a6f8a; font-size: 13px; cursor: pointer;
+      letter-spacing: 0.04em; font-family: inherit; transition: all 0.2s;
+    }
+    .chip.active {
+      background: rgba(232,213,163,0.18);
+      outline: 1px solid rgba(232,213,163,0.5);
+      color: #e8d5a3;
+    }
+    .toggle {
+      display: flex; margin-bottom: 18px;
+      background: rgba(255,255,255,0.04); border-radius: 10px; padding: 4px; gap: 4px;
+    }
+    .toggle-btn {
+      flex: 1; padding: 9px; border-radius: 8px; border: none;
+      background: transparent; color: #6a5f7a;
+      font-size: 13px; cursor: pointer; font-family: inherit;
+      transition: all 0.2s; letter-spacing: 0.05em;
+    }
+    .toggle-btn.active { background: rgba(232,213,163,0.15); color: #e8d5a3; }
+    .suit-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .suit-btn {
+      padding: 7px 12px; border-radius: 8px; border: none;
+      background: transparent; color: #6a5f7a;
+      font-size: 13px; cursor: pointer; font-family: inherit; transition: all 0.2s;
+    }
+    .suit-btn.active { background: rgba(232,213,163,0.12); color: #e8d5a3; }
+    .selected-label {
+      margin-top: 14px; padding: 10px 14px; border-radius: 8px;
+      background: rgba(232,213,163,0.07); color: #c4b08a; font-size: 13px;
+    }
+    .gen-btn {
+      width: 100%; padding: 16px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #c4a96b, #e8d5a3);
+      color: #1a1035; font-size: 15px; font-weight: bold;
+      cursor: pointer; letter-spacing: 0.1em; font-family: inherit; transition: all 0.3s;
+    }
+    .gen-btn:disabled {
+      background: rgba(232,213,163,0.1); color: #5a4f6a; cursor: not-allowed;
+    }
+    .loading {
+      display: none; text-align: center; padding: 30px 20px;
+      color: #c4b08a; font-size: 13px; letter-spacing: 0.1em;
+    }
+    .loading-dots::after {
+      content: ''; animation: dots 1.5s infinite;
+    }
+    @keyframes dots {
+      0%,20% { content: '●○○'; }
+      40% { content: '○●○'; }
+      60%,100% { content: '○○●'; }
+    }
+    .result-box {
+      margin-top: 20px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(232,213,163,0.15);
+      border-radius: 12px; padding: 20px; color: #e0d4c0;
+      font-size: 14px; line-height: 2.1; letter-spacing: 0.04em;
+      white-space: pre-wrap; word-break: break-word; display: none;
+    }
+    .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+    .remake-btn {
+      flex: 1; padding: 13px; border-radius: 10px;
+      border: 1px solid rgba(232,213,163,0.2); background: transparent;
+      color: #7a6f8a; font-size: 13px; cursor: pointer; font-family: inherit;
+    }
+    .copy-btn {
+      flex: 2; padding: 13px; border-radius: 10px;
+      border: 1px solid rgba(232,213,163,0.25); background: transparent;
+      color: #8a7fa0; font-size: 13px; cursor: pointer;
+      letter-spacing: 0.08em; font-family: inherit; transition: all 0.2s;
+    }
+    .copy-btn.copied { background: rgba(232,213,163,0.12); color: #e8d5a3; }
+    .footer { text-align: center; color: #3a3050; font-size: 11px; margin-top: 20px; }
+    #minor-section { display: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="emoji">🔮</div>
+    <h1>えみこのキャプション生成</h1>
+    <p>カードを選んで生成 ✨</p>
+  </div>
+
+  <!-- 曜日 -->
+  <div class="card">
+    <div class="label">曜日</div>
+    <div class="chips" id="day-chips"></div>
+  </div>
+
+  <!-- カード -->
+  <div class="card">
+    <div class="label">カード</div>
+    <div class="toggle">
+      <button class="toggle-btn active" onclick="switchArcana('major')">大アルカナ</button>
+      <button class="toggle-btn" onclick="switchArcana('minor')">小アルカナ</button>
+    </div>
+    <div id="major-section">
+      <div class="chips" id="major-chips"></div>
+    </div>
+    <div id="minor-section">
+      <div class="suit-tabs" id="suit-tabs"></div>
+      <div class="chips" id="minor-chips"></div>
+    </div>
+    <div class="selected-label" id="selected-label" style="display:none"></div>
+  </div>
+
+  <button class="gen-btn" id="gen-btn" disabled onclick="generate()">✨ キャプションを生成</button>
+
+  <div class="loading" id="loading">
+    <div style="font-size:24px;margin-bottom:12px;">🔮</div>
+    <div>カードのメッセージを読んでいます<span class="loading-dots"></span></div>
+  </div>
+
+  <div class="result-box" id="result-box"></div>
+  <div class="btn-row" id="btn-row" style="display:none">
+    <button class="remake-btn" onclick="generate()">🔄 作り直す</button>
+    <button class="copy-btn" id="copy-btn" onclick="copyText()">📋 コピーする</button>
+  </div>
+
+  <div class="footer">毎朝の投稿準備をスムーズに 🌙</div>
+</div>
+
+<script>
+const DAYS = ["月曜日","火曜日","水曜日","木曜日","金曜日","土曜日","日曜日"];
+const MAJOR_ARCANA = ["愚者","魔術師","女教皇","女帝","皇帝","法王","恋人たち","戦車","力","隠者","運命の輪","正義","吊られた男","死神","節制","悪魔","塔","星","月","太陽","審判","世界"];
+const SUITS = {
+  "ワンド": ["エース","2","3","4","5","6","7","8","9","10","ペイジ","ナイト","クイーン","キング"],
+  "カップ": ["エース","2","3","4","5","6","7","8","9","10","ペイジ","ナイト","クイーン","キング"],
+  "ソード": ["エース","2","3","4","5","6","7","8","9","10","ペイジ","ナイト","クイーン","キング"],
+  "ペンタクル": ["エース","2","3","4","5","6","7","8","9","10","ペイジ","ナイト","クイーン","キング"],
+};
+const SUIT_EMOJI = {"ワンド":"🔥","カップ":"💧","ソード":"⚔️","ペンタクル":"🪙"};
+const ALL_HASHTAGS = ["#今日の運勢","#タロット占い","#ラッキーカラー","#タロット","#占い","#毎日占い","#今日のタロット","#開運","#スピリチュアル","#引き寄せ","#タロットリーディング","#朝活","#今日のカード","#タロット絵見子","#インスタ占い"];
+
+let selectedDay = "月曜日";
+let selectedCard = "";
+let arcanaType = "major";
+let selectedSuit = "ワンド";
+let currentResult = "";
+
+function getRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+// 曜日ボタン生成
+const dayChips = document.getElementById("day-chips");
+DAYS.forEach(d => {
+  const btn = document.createElement("button");
+  btn.className = "chip" + (d === selectedDay ? " active" : "");
+  btn.textContent = d.replace("曜日", "");
+  btn.onclick = () => {
+    document.querySelectorAll("#day-chips .chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedDay = d;
+  };
+  dayChips.appendChild(btn);
+});
+
+// 大アルカナボタン生成
+const majorChips = document.getElementById("major-chips");
+MAJOR_ARCANA.forEach(c => {
+  const btn = document.createElement("button");
+  btn.className = "chip";
+  btn.textContent = c;
+  btn.onclick = () => selectCard(c, btn, "major-chips");
+  majorChips.appendChild(btn);
+});
+
+// スートタブ生成
+const suitTabs = document.getElementById("suit-tabs");
+Object.keys(SUITS).forEach(suit => {
+  const btn = document.createElement("button");
+  btn.className = "suit-btn" + (suit === selectedSuit ? " active" : "");
+  btn.textContent = SUIT_EMOJI[suit] + " " + suit;
+  btn.onclick = () => {
+    document.querySelectorAll(".suit-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedSuit = suit;
+    selectedCard = "";
+    updateSelectedLabel();
+    updateGenBtn();
+    renderMinorCards();
+  };
+  suitTabs.appendChild(btn);
+});
+
+function renderMinorCards() {
+  const minorChips = document.getElementById("minor-chips");
+  minorChips.innerHTML = "";
+  SUITS[selectedSuit].forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = "chip";
+    btn.textContent = c;
+    btn.onclick = () => selectCard(selectedSuit + "の" + c, btn, "minor-chips");
+    minorChips.appendChild(btn);
+  });
+}
+renderMinorCards();
+
+function selectCard(name, btn, groupId) {
+  document.querySelectorAll("#" + groupId + " .chip").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  selectedCard = name;
+  updateSelectedLabel();
+  updateGenBtn();
+  currentResult = "";
+  document.getElementById("result-box").style.display = "none";
+  document.getElementById("btn-row").style.display = "none";
+}
+
+function updateSelectedLabel() {
+  const el = document.getElementById("selected-label");
+  if (selectedCard) { el.style.display = "block"; el.textContent = "✨ 選択中：" + selectedCard + "のカード"; }
+  else { el.style.display = "none"; }
+}
+
+function updateGenBtn() {
+  document.getElementById("gen-btn").disabled = !selectedCard;
+}
+
+function switchArcana(type) {
+  arcanaType = type;
+  selectedCard = "";
+  updateSelectedLabel();
+  updateGenBtn();
+  document.querySelectorAll(".toggle-btn").forEach((b, i) => {
+    b.classList.toggle("active", (i === 0 && type === "major") || (i === 1 && type === "minor"));
+  });
+  document.getElementById("major-section").style.display = type === "major" ? "block" : "none";
+  document.getElementById("minor-section").style.display = type === "minor" ? "block" : "none";
+  document.querySelectorAll("#major-chips .chip, #minor-chips .chip").forEach(b => b.classList.remove("active"));
+  currentResult = "";
+  document.getElementById("result-box").style.display = "none";
+  document.getElementById("btn-row").style.display = "none";
+}
+
+async function generate() {
+  if (!selectedCard) return;
+
+  const genBtn = document.getElementById("gen-btn");
+  const loading = document.getElementById("loading");
+  const resultBox = document.getElementById("result-box");
+  const btnRow = document.getElementById("btn-row");
+
+  genBtn.disabled = true;
+  loading.style.display = "block";
+  resultBox.style.display = "none";
+  btnRow.style.display = "none";
+
+  // ハッシュタグをランダムに5つ選ぶ
+  const shuffled = ALL_HASHTAGS.sort(() => Math.random() - 0.5);
+  const tags = shuffled.slice(0, 5).join(" ");
+
+  const prompt = `あなたはInstagramで毎日タロット占いを投稿している占い師「タロット絵見子」です。
+以下の条件でInstagramキャプションを生成してください。
+
+【条件】
+- 曜日：${selectedDay}
+- カード：${selectedCard}
+- 読者：働く女性（OL、20〜40代）
+- トーン：温かく、前向き、具体的、日常に寄り添う
+
+【構成】（必ずこの順番で、間に空行を入れる）
+1. 冒頭1行：曜日とカード名を含む導入文（例：「${selectedDay}の一枚は、${selectedCard}のカード。」）
+2. カードのメッセージ：3〜4行。今日一日をより良く過ごすための具体的なアドバイス。毎回違う表現・切り口で。
+3. ラッキーカラー：OLが朝の服選びに使える具体的な色を2色。（例：「トップスにベージュ、小物にテラコッタを取り入れると◎」のように着こなしのヒントも添えて）
+4. ラッキーフード：コンビニで手軽に買えるもの1〜2品。具体的な商品名や種類で（例：「セブンのおにぎり（鮭）」「ローソンのカフェラテ」「チョコレートクランチ」など）。
+5. 最後の行にハッシュタグをそのまま記載：${tags}
+
+【注意】
+- テンプレ感を出さず、毎回新鮮な言葉を使う
+- 絵文字を自然に使う（使いすぎない）
+- 全体で200〜280文字程度（ハッシュタグ除く）
+- 余計な前置き・説明は不要。キャプション本文のみ出力すること`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content && data.content[0] && data.content[0].text
+      ? data.content[0].text.trim()
+      : "生成に失敗しました。もう一度お試しください。";
+
+    currentResult = text;
+    resultBox.textContent = text;
+    resultBox.style.display = "block";
+    btnRow.style.display = "flex";
+
+    const copyBtn = document.getElementById("copy-btn");
+    copyBtn.textContent = "📋 コピーする";
+    copyBtn.classList.remove("copied");
+  } catch (e) {
+    resultBox.textContent = "エラーが発生しました。もう一度お試しください。";
+    resultBox.style.display = "block";
+  }
+
+  loading.style.display = "none";
+  genBtn.disabled = false;
+}
+
+function copyText() {
+  navigator.clipboard.writeText(currentResult).then(() => {
+    const btn = document.getElementById("copy-btn");
+    btn.textContent = "✅ コピーしました！";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "📋 コピーする"; btn.classList.remove("copied"); }, 2000);
+  });
+}
+</script>
+</body>
+</html>
