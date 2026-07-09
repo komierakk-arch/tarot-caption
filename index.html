@@ -318,6 +318,13 @@ async function generate() {
     });
 
     const data = await response.json();
+    if (!response.ok) {
+      resultBox.textContent = "APIエラー: " + (data.error?.message || JSON.stringify(data));
+      resultBox.style.display = "block";
+      loading.style.display = "none";
+      genBtn.disabled = false;
+      return;
+    }
     const text = data.content && data.content[0] && data.content[0].text
       ? data.content[0].text.trim()
       : "生成に失敗しました。もう一度お試しください。";
@@ -331,7 +338,7 @@ async function generate() {
     copyBtn.textContent = "📋 コピーする";
     copyBtn.classList.remove("copied");
   } catch (e) {
-    resultBox.textContent = "エラーが発生しました。もう一度お試しください。";
+    resultBox.textContent = "エラー詳細: " + e.message;
     resultBox.style.display = "block";
   }
 
